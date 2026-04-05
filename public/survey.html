@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Questionário de Validação — Cuidar+</title>
+  <style>
+    :root {
+      --primary: #2e7d8c;
+      --primary-light: #e6f4f6;
+      --accent: #f59e0b;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --bg: #f8fafc;
+      --white: #ffffff;
+      --success: #10b981;
+      --error: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    /* HEADER */
+    .header {
+      background: linear-gradient(135deg, var(--primary) 0%, #1a5c6b 100%);
+      border-radius: 16px;
+      padding: 2.5rem 2rem;
+      color: white;
+      text-align: center;
+      margin-bottom: 2rem;
+      box-shadow: 0 4px 20px rgba(46,125,140,0.3);
+    }
+    .header .logo {
+      font-size: 2.4rem;
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 0.4rem;
+    }
+    .header .logo span { color: var(--accent); }
+    .header p {
+      font-size: 1rem;
+      opacity: 0.88;
+      max-width: 540px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: 0.78rem;
+      margin-bottom: 1rem;
+      letter-spacing: 0.5px;
+    }
+    /* PROGRESS */
+    .progress-bar-wrap {
+      background: var(--white);
+      border-radius: 12px;
+      padding: 1rem 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .progress-track {
+      flex: 1;
+      height: 8px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 4px;
+      transition: width 0.4s ease;
+      width: 0%;
+    }
+    .progress-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    /* SECTION */
+    .section {
+      background: var(--white);
+      border-radius: 14px;
+      padding: 1.8rem 2rem;
+      margin-bottom: 1.4rem;
+      box-shadow: 0 1px 8px rgba(0,0,0,0.06);
+      border-left: 4px solid var(--primary);
+    }
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 1.4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .section-title .icon {
+      width: 30px; height: 30px;
+      background: var(--primary-light);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+    }
+    /* QUESTION */
+    .question {
+      margin-bottom: 1.5rem;
+      display: none;
+    }
+    .question.visible {
+      display: block;
+    }
+    .question:last-child { margin-bottom: 0; }
+    .question label {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-bottom: 0.6rem;
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .question label .req { color: var(--error); margin-left: 2px; }
+    .question .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+      font-style: italic;
+    }
+    /* INPUTS */
+    select, textarea, input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 0.65rem 0.9rem;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: var(--bg);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      font-family: inherit;
+    }
+    select:focus, textarea:focus, input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(46,125,140,0.12);
+    }
+    textarea { resize: vertical; min-height: 80px; }
+    /* RADIO & CHECKBOX */
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+    }
+    .options-grid.single { grid-template-columns: 1fr; }
+    .option-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.55rem 0.9rem;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 0.88rem;
+      background: var(--bg);
+    }
+    .option-item:hover { border-color: var(--primary); background: var(--primary-light); }
+    .option-item input[type="radio"],
+    .option-item input[type="checkbox"] {
+      width: auto;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .option-item.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+    /* SCALE */
+    .scale-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .scale-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .scale-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--muted);
+      padding: 0 2px;
+    }
+    .scale-nums {
+      display: flex;
+      gap: 0.4rem;
+    }
+    .scale-btn {
+      width: 38px; height: 38px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text);
+    }
+    .scale-btn:hover { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+    .scale-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+    /* SUBMIT */
+    .submit-section {
+      text-align: center;
+      padding: 1rem 0 2rem;
+    }
+    .btn-submit {
+      background: linear-gradient(135deg, var(--primary) 0%, #1a5c6b 100%);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 0.9rem 3rem;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(46,125,140,0.35);
+      transition: transform 0.2s, box-shadow 0.2s;
+      letter-spacing: 0.3px;
+    }
+    .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(46,125,140,0.45); }
+    .btn-submit:active { transform: translateY(0); }
+    /* THANK YOU */
+    .thankyou {
+      display: none;
+      background: var(--white);
+      border-radius: 16px;
+      padding: 3rem 2rem;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+    .thankyou .big-icon { font-size: 3.5rem; margin-bottom: 1rem; }
+    .thankyou h2 { font-size: 1.5rem; color: var(--primary); margin-bottom: 0.8rem; }
+    .thankyou p { color: var(--muted); font-size: 0.95rem; line-height: 1.7; }
+    /* FOOTER */
+    .footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 1.5rem;
+      padding-bottom: 1rem;
+    }
+    @media(max-width: 540px) {
+      .options-grid { grid-template-columns: 1fr; }
+      .scale-nums { gap: 0.25rem; }
+      .scale-btn { width: 32px; height: 32px; font-size: 0.8rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="badge">📋 Questionário de Validação</div>
+    <div class="logo">Cuidar<span>+</span></div>
+    <p>Estamos a desenvolver uma plataforma digital para facilitar a ligação entre famílias e cuidadores de confiança. A tua opinião é essencial para perceber se esta solução responde a uma necessidade real.<br><strong>Demora apenas 3-5 minutos.</strong></p>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-bar-wrap">
+    <span style="font-size:0.82rem;color:var(--muted);">Progresso</span>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <span class="progress-label" id="progressLabel">0 / 14 respondidas</span>
+  </div>
+
+  <form id="surveyForm">
+
+    <!-- SECÇÃO 1 -->
+    <div class="section">
+      <div class="section-title"><div class="icon">👤</div>Secção 1 — Perfil do Respondente</div>
+
+      <div class="question visible" data-q="q1">
+        <label>1. Qual é a tua faixa etária? <span class="req">*</span></label>
+        <div class="options-grid">
+          <label class="option-item"><input type="radio" name="q1" value="18-24"> 18–24 anos</label>
+          <label class="option-item"><input type="radio" name="q1" value="25-34"> 25–34 anos</label>
+          <label class="option-item"><input type="radio" name="q1" value="35-44"> 35–44 anos</label>
+          <label class="option-item"><input type="radio" name="q1" value="45-54"> 45–54 anos</label>
+          <label class="option-item"><input type="radio" name="q1" value="55-64"> 55–64 anos</label>
+          <label class="option-item"><input type="radio" name="q1" value="65+"> 65+ anos</label>
+        </div>
+      </div>
+
+      <div class="question visible" data-q="q2">
+        <label>2. Qual é a tua situação atual? <span class="req">*</span></label>
+        <div class="options-grid">
+          <label class="option-item"><input type="radio" name="q2" value="familiar"> Familiar de pessoa que precisa de cuidados</label>
+          <label class="option-item"><input type="radio" name="q2" value="cuidador_prof"> Cuidador/a profissional</label>
+          <label class="option-item"><input type="radio" name="q2" value="cuidador_info"> Cuidador/a informal (familiar)</label>
+          <label class="option-item"><input type="radio" name="q2" value="profissional_saude"> Profissional de saúde</label>
+          <label class="option-item"><input type="radio" name="q2" value="outro"> Outro</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECÇÃO 2 -->
+    <div class="section">
+      <div class="section-title"><div class="icon">🔍</div>Secção 2 — Identificação da Necessidade</div>
+
+      <div class="question visible" data-q="q3">
+        <label>3. Já alguma vez precisaste de encontrar um cuidador para um familiar (idoso, criança ou pessoa com necessidades especiais)? <span class="req">*</span></label>
+        <div class="options-grid">
+          <label class="option-item"><input type="radio" name="q3" value="sim_freq"> Sim, com frequência</label>
+          <label class="option-item"><input type="radio" name="q3" value="sim_vez"> Sim, pelo menos uma vez</label>
+          <label class="option-item"><input type="radio" name="q3" value="nao_mas"> Não, mas antecipo vir a precisar</label>
+          <label class="option-item"><input type="radio" name="q3" value="nao"> Não</label>
+        </div>
+      </div>
+
+      <!-- CONDITIONAL: Only show if Q3 != "nao" -->
+      <div class="question" data-q="q4" data-condition="q3" data-condition-value="nao" data-condition-negate="true">
+        <label>4. Qual foi a maior dificuldade ao procurar um cuidador? <span class="req">*</span></label>
+        <div class="hint">Seleciona até 3 opções.</div>
+        <div class="options-grid single">
+          <label class="option-item"><input type="checkbox" name="q4" value="confianca"> Falta de confiança / não saber se era pessoa de confiança</label>
+          <label class="option-item"><input type="checkbox" name="q4" value="disponib"> Dificuldade em encontrar alguém disponível rapidamente</label>
+          <label class="option-item"><input type="checkbox" name="q4" value="preco"> Preço elevado ou falta de transparência nos preços</label>
+          <label class="option-item"><input type="checkbox" name="q4" value="qualidade"> Dificuldade em avaliar a qualidade/competência</label>
+          <label class="option-item"><input type="checkbox" name="q4" value="burocracia"> Burocracia e processos complicados</label>
+          <label class="option-item"><input type="checkbox" name="q4" value="info"> Falta de informação centralizada num só lugar</label>
+        </div>
+      </div>
+
+      <div class="question visible" data-q="q5">
+        <label>5. Como encontraste (ou encontrarias) um cuidador atualmente?</label>
+        <div class="options-grid single">
+          <label class="option-item"><input type="checkbox" name="q5" value="recomendacao"> Recomendação de amigos/família</label>
+          <label class="option-item"><input type="checkbox" name="q5" value="agencia"> Agência de cuidadores</label>
+          <label class="option-item"><input type="checkbox" name="q5" value="redes_sociais"> Redes sociais / grupos Facebook</label>
+          <label class="option-item"><input type="checkbox" name="q5" value="pesquisa_google"> Pesquisa no Google</label>
+          <label class="option-item"><input type="checkbox" name="q5" value="sns"> Serviços sociais / SNS</label>
+          <label class="option-item"><input type="checkbox" name="q5" value="plataforma"> Plataforma digital especializada</label>
+          <label class="option-item"><input type="checkbox" name="q5" value="nao_sei"> Não saberia por onde começar</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECÇÃO 3 -->
+    <div class="section">
+      <div class="section-title"><div class="icon">💡</div>Secção 3 — Validação do Conceito Cuidar+</div>
+
+      <div class="question visible" data-q="q6">
+        <label>6. O <strong>Cuidar+</strong> é uma plataforma digital que permite encontrar, contratar e acompanhar cuidadores verificados para idosos, crianças e pessoas com necessidades especiais — com matching por IA, avaliações reais e painel de monitorização para a família. Quão útil seria esta solução para ti? <span class="req">*</span></label>
+        <div class="scale-wrap">
+          <div class="scale-nums" id="scale_q6"></div>
+          <div class="scale-labels"><span>Nada útil</span><span>Extremamente útil</span></div>
+        </div>
+      </div>
+
+      <div class="question visible" data-q="q7">
+        <label>7. Qual das funcionalidades consideras mais importante? <span class="req">*</span></label>
+        <div class="options-grid single">
+          <label class="option-item"><input type="radio" name="q7" value="matching"> Matching inteligente com cuidadores adequados ao perfil</label>
+          <label class="option-item"><input type="radio" name="q7" value="verificacao"> Verificação e certificação de cuidadores</label>
+          <label class="option-item"><input type="radio" name="q7" value="agendamento"> Agendamento e pagamento online simplificado</label>
+          <label class="option-item"><input type="radio" name="q7" value="monitorizacao"> Painel de monitorização e relatórios para a família</label>
+          <label class="option-item"><input type="radio" name="q7" value="avaliacoes"> Avaliações verificadas de outros utilizadores</label>
+        </div>
+      </div>
+
+      <div class="question visible" data-q="q8">
+        <label>8. Que tipo de cuidado precisarias maioritariamente?</label>
+        <div class="options-grid">
+          <label class="option-item"><input type="checkbox" name="q8" value="idosos"> Apoio a idosos</label>
+          <label class="option-item"><input type="checkbox" name="q8" value="criancas"> Acompanhamento de crianças</label>
+          <label class="option-item"><input type="checkbox" name="q8" value="deficiencia"> Pessoas com deficiência</label>
+          <label class="option-item"><input type="checkbox" name="q8" value="pos_hospitalar"> Cuidados pós-hospitalares</label>
+          <label class="option-item"><input type="checkbox" name="q8" value="doenca_cronica"> Doenças crónicas</label>
+          <label class="option-item"><input type="checkbox" name="q8" value="outro"> Outro</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECÇÃO 4 -->
+    <div class="section">
+      <div class="section-title"><div class="icon">💶</div>Secção 4 — Disposição a Pagar</div>
+
+      <div class="question visible" data-q="q9">
+        <label>9. Quanto estarias disposto/a a pagar por um plano mensal com acesso ilimitado a cuidadores verificados, agendamento e painel familiar? <span class="req">*</span></label>
+        <div class="options-grid">
+          <label class="option-item"><input type="radio" name="q9" value="gratis"> Apenas se fosse gratuito</label>
+          <label class="option-item"><input type="radio" name="q9" value="5"> Até €5/mês</label>
+          <label class="option-item"><input type="radio" name="q9" value="10"> €5 a €10/mês</label>
+          <label class="option-item"><input type="radio" name="q9" value="15"> €10 a €15/mês</label>
+          <label class="option-item"><input type="radio" name="q9" value="20"> €15 a €20/mês</label>
+          <label class="option-item"><input type="radio" name="q9" value="20+"> Mais de €20/mês</label>
+        </div>
+      </div>
+
+      <div class="question visible" data-q="q10">
+        <label>10. Nos últimos 12 meses, pagaste por algum serviço de cuidados domiciliários?</label>
+        <div class="options-grid">
+          <label class="option-item"><input type="radio" name="q10" value="sim"> Sim</label>
+          <label class="option-item"><input type="radio" name="q10" value="nao"> Não</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECÇÃO 5 -->
+    <div class="section">
+      <div class="section-title"><div class="icon">🔒</div>Secção 5 — Confiança e Barreiras</div>
+
+      <div class="question visible" data-q="q11">
+        <label>11. Qual o principal fator que te daria confiança para usar uma plataforma digital para contratar um cuidador? <span class="req">*</span></label>
+        <div class="options-grid single">
+          <label class="option-item"><input type="radio" name="q11" value="verificacao_id"> Verificação de identidade e antecedentes criminais</label>
+          <label class="option-item"><input type="radio" name="q11" value="avaliacoes_reais"> Avaliações verificadas de outras famílias</label>
+          <label class="option-item"><input type="radio" name="q11" value="certificacao"> Certificações e formação profissional comprovadas</label>
+          <label class="option-item"><input type="radio" name="q11" value="entidade"> Parceria com entidades de saúde reconhecidas</label>
+          <label class="option-item"><input type="radio" name="q11" value="garantia"> Garantia de devolução / seguro de responsabilidade</label>
+        </div>
+      </div>
+
+      <div class="question visible" data-q="q12">
+        <label>12. O que te impediria de usar o Cuidar+?</label>
+        <div class="options-grid single">
+          <label class="option-item"><input type="checkbox" name="q12" value="privacidade"> Preocupação com privacidade de dados</label>
+          <label class="option-item"><input type="checkbox" name="q12" value="desconfianca_digital"> Desconfiança em contratar online</label>
+          <label class="option-item"><input type="checkbox" name="q12" value="preco_alto"> Preço demasiado elevado</label>
+          <label class="option-item"><input type="checkbox" name="q12" value="prefiro_pessoal"> Prefiro recomendações pessoais</label>
+          <label class="option-item"><input type="checkbox" name="q12" value="dificuldade_app"> Dificuldade em usar aplicações/tecnologia</label>
+          <label class="option-item"><input type="checkbox" name="q12" value="sem_barreira"> Nenhuma — usaria sem hesitar</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECÇÃO 6 -->
+    <div class="section">
+      <div class="section-title"><div class="icon">🤖</div>Secção 6 — Aceitação de IA</div>
+
+      <div class="question visible" data-q="q13">
+        <label>13. Sentirias confiança num sistema de Inteligência Artificial que sugere o cuidador mais adequado para o teu familiar com base no perfil de necessidades?</label>
+        <div class="options-grid">
+          <label class="option-item"><input type="radio" name="q13" value="sim_total"> Sim, confiaria totalmente</label>
+          <label class="option-item"><input type="radio" name="q13" value="sim_parcial"> Sim, mas queria validar com revisão humana</label>
+          <label class="option-item"><input type="radio" name="q13" value="nao_certo"> Não tenho a certeza</label>
+          <label class="option-item"><input type="radio" name="q13" value="nao"> Não, preferia processo manual</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECÇÃO 7 -->
+    <div class="section">
+      <div class="section-title"><div class="icon">⭐</div>Secção 7 — Intenção de Uso e Opinião Final</div>
+
+      <div class="question visible" data-q="q14">
+        <label>14. Se o Cuidar+ estivesse disponível hoje, qual seria a probabilidade de o utilizares? <span class="req">*</span></label>
+        <div class="scale-wrap">
+          <div class="scale-nums" id="scale_q14"></div>
+          <div class="scale-labels"><span>Nunca usaria</span><span>Certamente usaria</span></div>
+        </div>
+      </div>
+
+      <div class="question visible" data-q="q15">
+        <label>15. Tens alguma sugestão, preocupação ou ideia que gostarias de partilhar sobre o Cuidar+?</label>
+        <div class="hint">A tua opinião é fundamental para construirmos algo realmente útil.</div>
+        <textarea name="q15" placeholder="Escreve aqui a tua opinião..."></textarea>
+      </div>
+    </div>
+
+    <div class="submit-section">
+      <button type="submit" class="btn-submit">✅ Submeter Questionário</button>
+    </div>
+
+  </form>
+
+  <!-- THANK YOU -->
+  <div class="thankyou" id="thankYou">
+    <div class="big-icon">🎉</div>
+    <h2>Obrigado pela tua participação!</h2>
+    <p>As tuas respostas são muito valiosas para validarmos o conceito do <strong>Cuidar+</strong>.<br>
+    Estás a ajudar a construir uma solução que pode fazer a diferença na vida de muitas famílias em Portugal.<br><br>
+    <strong>Fique atento/a — em breve terás acesso à versão beta!</strong></p>
+  </div>
+
+  <div class="footer">© 2026 Cuidar+ · Questionário de Validação de Conceito · Dados tratados ao abrigo do RGPD</div>
+</div>
+
+<script>
+  // Scale buttons
+  function buildScale(containerId, name, min, max) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    for (let i = min; i <= max; i++) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'scale-btn';
+      btn.textContent = i;
+      btn.dataset.value = i;
+      btn.dataset.name = name;
+      btn.addEventListener('click', function() {
+        document.querySelectorAll(`.scale-btn[data-name="${name}"]`).forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        let hidden = document.querySelector(`input[type="hidden"][name="${name}"]`);
+        if (!hidden) {
+          hidden = document.createElement('input');
+          hidden.type = 'hidden';
+          hidden.name = name;
+          document.getElementById('surveyForm').appendChild(hidden);
+        }
+        hidden.value = i;
+        updateProgress();
+        updateConditionals();
+      });
+      container.appendChild(btn);
+    }
+  }
+  buildScale('scale_q6', 'q6', 1, 10);
+  buildScale('scale_q14', 'q14', 1, 10);
+
+  // Option item highlight
+  document.querySelectorAll('.option-item input[type="radio"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+      const group = document.querySelectorAll(`.option-item input[name="${this.name}"]`);
+      group.forEach(r => r.closest('.option-item').classList.remove('selected'));
+      this.closest('.option-item').classList.add('selected');
+      updateProgress();
+      updateConditionals();
+    });
+  });
+  document.querySelectorAll('.option-item input[type="checkbox"]').forEach(chk => {
+    chk.addEventListener('change', function() {
+      this.closest('.option-item').classList.toggle('selected', this.checked);
+      updateProgress();
+      updateConditionals();
+    });
+  });
+  document.querySelectorAll('select, textarea, input[type="text"]').forEach(el => {
+    el.addEventListener('change', function() {
+      updateProgress();
+      updateConditionals();
+    });
+  });
+
+  // Conditional visibility
+  function updateConditionals() {
+    document.querySelectorAll('[data-condition]').forEach(el => {
+      const conditionField = el.dataset.condition;
+      const conditionValue = el.dataset.conditionValue;
+      const negate = el.dataset.conditionNegate === 'true';
+      
+      const radio = document.querySelector(`input[type="radio"][name="${conditionField}"]:checked`);
+      const value = radio ? radio.value : '';
+      
+      const shouldShow = negate ? (value !== conditionValue) : (value === conditionValue);
+      el.classList.toggle('visible', shouldShow);
+    });
+  }
+
+  const TOTAL = 14;
+  function updateProgress() {
+    let answered = 0;
+    const tracked = ['q1','q2','q3','q4','q5','q6','q7','q8','q9','q10','q11','q12','q13','q14'];
+    tracked.forEach(name => {
+      const el = document.querySelector(`[data-q="${name}"]`);
+      if (!el || !el.classList.contains('visible')) return;
+      
+      const radios = document.querySelectorAll(`input[type="radio"][name="${name}"]:checked`);
+      const checks = document.querySelectorAll(`input[type="checkbox"][name="${name}"]:checked`);
+      const hidden = document.querySelector(`input[type="hidden"][name="${name}"]`);
+      const select = document.querySelector(`select[name="${name}"]`);
+      if (radios.length > 0 || checks.length > 0 || (hidden && hidden.value) || (select && select.value)) {
+        answered++;
+      }
+    });
+    // q15
+    const q15 = document.querySelector('textarea[name="q15"]');
+    if (q15 && q15.value.trim().length > 3) answered++;
+
+    const pct = Math.round((Math.min(answered, TOTAL) / TOTAL) * 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent = Math.min(answered, TOTAL) + ' / ' + TOTAL + ' respondidas';
+  }
+
+  document.getElementById('surveyForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const req = ['q1', 'q2', 'q3', 'q6', 'q7', 'q9', 'q11', 'q14'];
+    let valid = true;
+    req.forEach(name => {
+      const el = document.querySelector(`[data-q="${name}"]`);
+      if (!el || !el.classList.contains('visible')) return;
+      
+      const radio = document.querySelector(`input[type="radio"][name="${name}"]:checked`);
+      const hidden = document.querySelector(`input[type="hidden"][name="${name}"]`);
+      if (!radio && !(hidden && hidden.value)) valid = false;
+    });
+    if (!valid) {
+      alert('Por favor, responde a todas as perguntas obrigatórias (assinaladas com *).');
+      return;
+    }
+    
+    // Collect form data
+    const formData = new FormData(this);
+    const data = Object.fromEntries(formData);
+    
+    // Send to backend
+    fetch('/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    }).then(res => res.json()).then(result => {
+      if (result.success) {
+        document.getElementById('surveyForm').style.display = 'none';
+        document.getElementById('thankYou').style.display = 'block';
+        document.getElementById('thankYou').scrollIntoView({ behavior: 'smooth' });
+      } else {
+        alert('Erro ao submeter. Tenta novamente.');
+      }
+    }).catch(err => {
+      console.error(err);
+      alert('Erro ao submeter. Tenta novamente.');
+    });
+  });
+
+  // Initialize conditionals on load
+  updateConditionals();
+</script>
+</body>
+</html>
