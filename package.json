@@ -1,5 +1,5 @@
 {
-  "name": "cuidar-plus-permanente",
+  "name": "cuidar-plus",
   "version": "1.0.0",
   "description": "Cuidar+ - Aplicativo, Inquérito e Dashboard",
   "main": "server.js",
@@ -9,5 +9,8 @@
   },
   "dependencies": {
     "express": "^4.18.2"
+  },
+  "engines": {
+    "node": "18.x"
   }
 }
