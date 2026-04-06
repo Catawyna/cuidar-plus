@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuidar+ - Aplicativo de Cuidados</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2E7D8C;
+            --primary-dark: #1A5C6B;
+            --accent: #F59E0B;
+            --light-bg: #E6F2F5;
+            --text-dark: #1E293B;
+            --text-light: #64748B;
+            --success: #10B981;
+            --danger: #EF4444;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            min-height: 100vh;
+            color: var(--text-dark);
+        }
+
+        .phone-frame {
+            max-width: 400px;
+            margin: 40px auto;
+            background: white;
+            border-radius: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            border: 12px solid #000;
+            position: relative;
+        }
+
+        .phone-frame::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 25px;
+            background: #000;
+            border-radius: 0 0 20px 20px;
+            z-index: 10;
+        }
+
+        .app-container {
+            width: 100%;
+            height: 812px;
+            display: flex;
+            flex-direction: column;
+            background: #f8fafc;
+            position: relative;
+        }
+
+        .app-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 16px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .app-header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .app-header p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .app-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid var(--primary);
+        }
+
+        .vital-card {
+            background: linear-gradient(135deg, var(--light-bg) 0%, white 100%);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            text-align: center;
+            border: 2px solid var(--primary);
+        }
+
+        .vital-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 8px 0;
+        }
+
+        .vital-label {
+            font-size: 12px;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .service-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .service-btn {
+            background: white;
+            border: 2px solid var(--primary);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .service-btn:hover {
+            background: var(--light-bg);
+            transform: translateY(-2px);
+        }
+
+        .service-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .service-icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .service-name {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .caregiver-item {
+            background: white;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .caregiver-item:hover {
+            border-color: var(--primary);
+            background: var(--light-bg);
+        }
+
+        .caregiver-item.selected {
+            border-color: var(--primary);
+            background: var(--light-bg);
+        }
+
+        .caregiver-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .caregiver-info {
+            flex: 1;
+        }
+
+        .caregiver-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .caregiver-rating {
+            font-size: 12px;
+            color: var(--accent);
+            margin-top: 2px;
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        .input-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 6px;
+            display: block;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(46, 125, 140, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(46, 125, 140, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--light-bg);
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .sos-button {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--danger) 0%, #b91c1c 100%);
+            color: white;
+            border: none;
+            font-size: 48px;
+            cursor: pointer;
+            margin: 20px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 24px rgba(239, 68, 68, 0.4);
+            animation: pulse 2s infinite;
+            transition: all 0.3s ease;
+        }
+
+        .sos-button:hover {
+            transform: scale(1.05);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 8px 24px rgba(239, 68, 68, 0.4); }
+            50% { box-shadow: 0 8px 24px rgba(239, 68, 68, 0.8), 0 0 0 20px rgba(239, 68, 68, 0.2); }
+        }
+
+        .emergency-contact {
+            background: white;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .emergency-contact:hover {
+            border-color: var(--primary);
+            background: var(--light-bg);
+        }
+
+        .contact-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+
+        .contact-info {
+            flex: 1;
+        }
+
+        .contact-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .contact-phone {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-top: 2px;
+        }
+
+        .contact-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-size: 12px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .contact-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .app-footer {
+            background: white;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+        }
+
+        .nav-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            font-size: 24px;
+            color: #cbd5e1;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn.active {
+            color: var(--primary);
+        }
+
+        .nav-label {
+            font-size: 10px;
+            color: inherit;
+        }
+
+        .activity-item {
+            background: white;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 12px;
+            border-left: 4px solid var(--accent);
+        }
+
+        .activity-time {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-bottom: 4px;
+        }
+
+        .activity-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .activity-desc {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+
+        .profile-section {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .profile-header {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 36px;
+            margin: 0 auto 12px;
+        }
+
+        .profile-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .profile-role {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+
+        .success-message {
+            background: var(--success);
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .warning-message {
+            background: var(--accent);
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .action-item {
+            background: white;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .action-item:hover {
+            border-color: var(--primary);
+            background: var(--light-bg);
+        }
+
+        .action-item.selected {
+            border-color: var(--primary);
+            background: var(--light-bg);
+        }
+
+        .action-icon {
+            font-size: 24px;
+            width: 40px;
+            text-align: center;
+        }
+
+        .action-info {
+            flex: 1;
+        }
+
+        .action-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .action-desc {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-top: 2px;
+        }
+
+        .chart-placeholder {
+            background: linear-gradient(135deg, var(--light-bg) 0%, white 100%);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 16px;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .chart-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 12px;
+        }
+
+        .chart-bars {
+            width: 100%;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            height: 120px;
+            gap: 8px;
+        }
+
+        .chart-bar {
+            flex: 1;
+            background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-radius: 4px 4px 0 0;
+            position: relative;
+        }
+
+        .chart-bar-label {
+            position: absolute;
+            bottom: -20px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 10px;
+            color: var(--text-light);
+        }
+
+        .app-content {
+            padding-bottom: 80px;
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-frame">
+        <div class="app-container">
+            <div class="app-header">
+                <h1>❤️ Cuidar+</h1>
+                <p>Cuidados Inteligentes</p>
+            </div>
+
+            <div class="app-content">
+                <!-- HOME SCREEN -->
+                <div class="screen active" id="home-screen">
+                    <div class="card" style="background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: white; border: none;">
+                        <h2 style="font-size: 20px; margin-bottom: 8px;">Bem-vindo, João!</h2>
+                        <p style="opacity: 0.9; font-size: 14px;">Tudo bem com você hoje?</p>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="font-size: 14px; font-weight: 600; margin-bottom: 12px;">Ações Rápidas</h3>
+                        <button class="btn btn-primary" onclick="switchScreen('service-screen')">📋 Solicitar Serviço</button>
+                        <button class="btn btn-secondary" onclick="switchScreen('dashboard-screen')">📊 Ver Dashboard</button>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="font-size: 14px; font-weight: 600; margin-bottom: 12px;">Últimas Atividades</h3>
+                        <div class="activity-item">
+                            <div class="activity-time">Hoje às 10:30</div>
+                            <div class="activity-title">Tensão Medida</div>
+                            <div class="activity-desc">120/80 mmHg - Normal</div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-time">Hoje às 09:00</div>
+                            <div class="activity-title">Cuidador: Maria Silva</div>
+                            <div class="activity-desc">Banho e Medicação</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DASHBOARD SCREEN -->
+                <div class="screen" id="dashboard-screen">
+                    <h2 style="font-size: 16px; font-weight: 600; margin-bottom: 16px; color: var(--text-dark);">Saúde em Tempo Real</h2>
+
+                    <div class="vital-card">
+                        <div class="vital-label">Tensão Arterial</div>
+                        <div class="vital-value">120/80</div>
+                        <div style="font-size: 12px; color: var(--success);">✓ Normal</div>
+                    </div>
+
+                    <div class="vital-card">
+                        <div class="vital-label">Glicemia</div>
+                        <div class="vital-value">95</div>
+                        <div style="font-size: 12px; color: var(--success);">✓ Normal</div>
+                    </div>
+
+                    <div class="vital-card">
+                        <div class="vital-label">Frequência Cardíaca</div>
+                        <div class="vital-value">72</div>
+                        <div style="font-size: 12px; color: var(--success);">✓ Normal</div>
+                    </div>
+
+                    <div class="vital-card">
+                        <div class="vital-label">Temperatura</div>
+                        <div class="vital-value">36.8°C</div>
+                        <div style="font-size: 12px; color: var(--success);">✓ Normal</div>
+                    </div>
+
+                    <div class="chart-placeholder">
+                        <div class="chart-title">Histórico de Tensão (Últimos 7 dias)</div>
+                        <div class="chart-bars">
+                            <div class="chart-bar" style="height: 60%;"><div class="chart-bar-label">Seg</div></div>
+                            <div class="chart-bar" style="height: 65%;"><div class="chart-bar-label">Ter</div></div>
+                            <div class="chart-bar" style="height: 70%;"><div class="chart-bar-label">Qua</div></div>
+                            <div class="chart-bar" style="height: 75%;"><div class="chart-bar-label">Qui</div></div>
+                            <div class="chart-bar" style="height: 72%;"><div class="chart-bar-label">Sex</div></div>
+                            <div class="chart-bar" style="height: 68%;"><div class="chart-bar-label">Sab</div></div>
+                            <div class="chart-bar" style="height: 70%;"><div class="chart-bar-label">Dom</div></div>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-secondary" onclick="switchScreen('home-screen')">← Voltar</button>
+                </div>
+
+                <!-- SERVICE SELECTION SCREEN -->
+                <div class="screen" id="service-screen">
+                    <h2 style="font-size: 16px; font-weight: 600; margin-bottom: 16px; color: var(--text-dark);">Que serviço precisa?</h2>
+
+                    <div class="service-grid">
+                        <div class="service-btn" onclick="selectService(this, 'consultas')">
+                            <div class="service-icon">🏥</div>
+                            <div class="service-name">Consultas</div>
+                        </div>
+                        <div class="service-btn" onclick="selectService(this, 'apoio')">
+                            <div class="service-icon">🏠</div>
+                            <div class="service-name">Apoio em Casa</div>
+                        </div>
+                        <div class="service-btn" onclick="selectService(this, 'recados')">
+                            <div class="service-icon">🛒</div>
+                            <div class="service-name">Recados</div>
+                        </div>
+                        <div class="service-btn" onclick="selectService(this, 'companhia')">
+                            <div class="service-icon">👥</div>
+                            <div class="service-name">Companhia</div>
+                        </div>
+                        <div class="service-btn" onclick="selectService(this, 'banho')">
+                            <div class="service-icon">🚿</div>
+                            <div class="service-name">Banho</div>
+                        </div>
+                        <div class="service-btn" onclick="selectService(this, 'hospital')">
+                            <div class="service-icon">🚑</div>
+                            <div class="service-name">Hospital</div>
+                        </div>
+                    </div>
+
+                    <h3 style="font-size: 14px; font-weight: 600; margin-bottom: 12px; color: var(--text-dark);">Escolha um Cuidador</h3>
+
+                    <div class="caregiver-item" onclick="selectCaregiver(this)">
+                        <div class="caregiver-avatar">MS</div>
+                        <div class="caregiver-info">
+                            <div class="caregiver-name">Maria Silva</div>
+                            <div class="caregiver-rating">⭐ 4.9 (45 avaliações)</div>
+                        </div>
+                    </div>
+
+                    <div class="caregiver-item" onclick="selectCaregiver(this)">
+                        <div class="caregiver-avatar">JO</div>
+                        <div class="caregiver-info">
+                            <div class="caregiver-name">João Oliveira</div>
+                            <div class="caregiver-rating">⭐ 4.8 (38 avaliações)</div>
+                        </div>
+                    </div>
+
+                    <div class="caregiver-item" onclick="selectCaregiver(this)">
+                        <div class="caregiver-avatar">AS</div>
+                        <div class="caregiver-info">
+                            <div class="caregiver-name">Ana Santos</div>
+                            <div class="caregiver-rating">⭐ 4.7 (52 avaliações)</div>
+                        </div>
+                    </div>
+
+                    <div class="caregiver-item" onclick="selectCaregiver(this)">
+                        <div class="caregiver-avatar">CP</div>
+                        <div class="caregiver-info">
+                            <div class="caregiver-name">Carlos Pereira</div>
+                            <div class="caregiver-rating">⭐ 4.6 (29 avaliações)</div>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="switchScreen('actions-screen')">Continuar →</button>
+                    <button class="btn btn-secondary" onclick="switchScreen('home-screen')">Cancelar</button>
+                </div>
+
+                <!-- ACTIONS RECORDING SCREEN -->
+                <div class="screen" id="actions-screen">
+                    <h2 style="font-size: 16px; font-weight: 600; margin-bottom: 16px; color: var(--text-dark);">Registar Ações</h2>
+
+                    <h3 style="font-size: 14px; font-weight: 600; margin-bottom: 12px; color: var(--text-dark);">Sinais Vitais</h3>
+
+                    <div class="input-group">
+                        <label class="input-label">Tensão Arterial (mmHg)</label>
+                        <input type="text" placeholder="Ex: 120/80">
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">Glicemia (mg/dL)</label>
+                        <input type="number" placeholder="Ex: 95">
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">Frequência Cardíaca (bpm)</label>
+                        <input type="number" placeholder="Ex: 72">
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">Temperatura (°C)</label>
+                        <input type="number" placeholder="Ex: 36.8">
+                    </div>
+
+                    <h3 style="font-size: 14px; font-weight: 600; margin-bottom: 12px; color: var(--text-dark);">Ações Realizadas</h3>
+
+                    <div class="action-item" onclick="toggleAction(this)">
+                        <div class="action-icon">🩹</div>
+                        <div class="action-info">
+                            <div class="action-name">Tirar Tensão</div>
+                            <div class="action-desc">Medição de pressão arterial</div>
+                        </div>
+                    </div>
+
+                    <div class="action-item" onclick="toggleAction(this)">
+                        <div class="action-icon">🩺</div>
+                        <div class="action-info">
+                            <div class="action-name">Medir Diabetes</div>
+                            <div class="action-desc">Teste de glicemia</div>
+                        </div>
+                    </div>
+
+                    <div class="action-item" onclick="toggleAction(this)">
+                        <div class="action-icon">🚿</div>
+                        <div class="action-info">
+                            <div class="action-name">Banho</div>
+                            <div class="action-desc">Higiene pessoal</div>
+                        </div>
+                    </div>
+
+                    <div class="action-item" onclick="toggleAction(this)">
+                        <div class="action-icon">💈</div>
+                        <div class="action-info">
+                            <div class="action-name">Desfazer a Barba</div>
+                            <div class="action-desc">Higiene facial</div>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">Notas Adicionais</label>
+                        <textarea placeholder="Descreva qualquer observação importante..."></textarea>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="saveActions()">✓ Guardar Registo</button>
+                    <button class="btn btn-secondary" onclick="switchScreen('service-screen')">← Voltar</button>
+                </div>
+
+                <!-- SOS SCREEN -->
+                <div class="screen" id="sos-screen">
+                    <h2 style="font-size: 16px; font-weight: 600; margin-bottom: 16px; color: var(--text-dark); text-align: center;">Emergência</h2>
+
+                    <button class="sos-button" onclick="triggerSOS()">🆘</button>
+
+                    <p style="text-align: center; font-size: 12px; color: var(--text-light); margin-bottom: 20px;">Pressione para ativar alerta de emergência</p>
+
+                    <h3 style="font-size: 14px; font-weight: 600; margin-bottom: 12px; color: var(--text-dark);">Contactos de Emergência</h3>
+
+                    <div class="emergency-contact">
+                        <div class="contact-avatar">👨‍⚕️</div>
+                        <div class="contact-info">
+                            <div class="contact-name">Dr. Silva</div>
+                            <div class="contact-phone">+351 91 234 5678</div>
+                        </div>
+                        <button class="contact-btn" onclick="callContact('Dr. Silva')">Chamar</button>
+                    </div>
+
+                    <div class="emergency-contact">
+                        <div class="contact-avatar">🏥</div>
+                        <div class="contact-info">
+                            <div class="contact-name">Hospital Central</div>
+                            <div class="contact-phone">+351 21 123 4567</div>
+                        </div>
+                        <button class="contact-btn" onclick="callContact('Hospital')">Chamar</button>
+                    </div>
+
+                    <div class="emergency-contact">
+                        <div class="contact-avatar">👨‍🚒</div>
+                        <div class="contact-info">
+                            <div class="contact-name">Bombeiros</div>
+                            <div class="contact-phone">112</div>
+                        </div>
+                        <button class="contact-btn" onclick="callContact('Bombeiros')">Chamar</button>
+                    </div>
+
+                    <div class="emergency-contact">
+                        <div class="contact-avatar">👩‍⚕️</div>
+                        <div class="contact-info">
+                            <div class="contact-name">Enfermeira 24h</div>
+                            <div class="contact-phone">+351 91 999 8888</div>
+                        </div>
+                        <button class="contact-btn" onclick="callContact('Enfermeira')">Chamar</button>
+                    </div>
+
+                    <button class="btn btn-secondary" onclick="switchScreen('home-screen')" style="margin-top: 20px;">← Voltar</button>
+                </div>
+
+                <!-- PROFILE SCREEN -->
+                <div class="screen" id="profile-screen">
+                    <div class="profile-section">
+                        <div class="profile-header">
+                            <div class="profile-avatar">JP</div>
+                            <div class="profile-name">João Pereira</div>
+                            <div class="profile-role">Paciente</div>
+                        </div>
+                    </div>
+
+                    <div class="profile-section">
+                        <h3 style="font-size: 14px; font-weight: 600; margin-bottom: 12px;">Informações Pessoais</h3>
+                        <div style="font-size: 13px; line-height: 1.8; color: var(--text-dark);">
+                            <div><strong>Email:</strong> joao@example.com</div>
+                            <div><strong>Telefone:</strong> +351 91 234 5678</div>
+                            <div><strong>Data de Nascimento:</strong> 15/03/1955</div>
+                            <div><strong>Morada:</strong> Rua das Flores, 123, Lisboa</div>
+                        </div>
+                    </div>
+
+                    <div class="profile-section">
+                        <h3 style="font-size: 14px; font-weight: 600; margin-bottom: 12px;">Dados de Saúde</h3>
+                        <div style="font-size: 13px; line-height: 1.8; color: var(--text-dark);">
+                            <div><strong>Tipo Sanguíneo:</strong> O+</div>
+                            <div><strong>Alergias:</strong> Penicilina</div>
+                            <div><strong>Medicação Habitual:</strong> Metformina, Losartano</div>
+                            <div><strong>Condições Crónicas:</strong> Diabetes, Hipertensão</div>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-secondary" onclick="logout()">🚪 Terminar Sessão</button>
+                    <button class="btn btn-secondary" onclick="switchScreen('home-screen')">← Voltar</button>
+                </div>
+            </div>
+
+            <div class="app-footer">
+                <button class="nav-btn active" onclick="switchScreen('home-screen'); updateNav(this)">
+                    🏠
+                    <span class="nav-label">Home</span>
+                </button>
+                <button class="nav-btn" onclick="switchScreen('dashboard-screen'); updateNav(this)">
+                    📊
+                    <span class="nav-label">Dashboard</span>
+                </button>
+                <button class="nav-btn" onclick="switchScreen('service-screen'); updateNav(this)">
+                    📋
+                    <span class="nav-label">Serviços</span>
+                </button>
+                <button class="nav-btn" onclick="switchScreen('sos-screen'); updateNav(this)">
+                    🆘
+                    <span class="nav-label">SOS</span>
+                </button>
+                <button class="nav-btn" onclick="switchScreen('profile-screen'); updateNav(this)">
+                    👤
+                    <span class="nav-label">Perfil</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function updateNav(btn) {
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        function selectService(element, service) {
+            document.querySelectorAll('.service-btn').forEach(btn => btn.classList.remove('active'));
+            element.classList.add('active');
+        }
+
+        function selectCaregiver(element) {
+            document.querySelectorAll('.caregiver-item').forEach(item => item.classList.remove('selected'));
+            element.classList.add('selected');
+        }
+
+        function toggleAction(element) {
+            element.classList.toggle('selected');
+        }
+
+        function saveActions() {
+            alert('✓ Registo guardado com sucesso!');
+            switchScreen('home-screen');
+        }
+
+        function triggerSOS() {
+            alert('🆘 ALERTA DE EMERGÊNCIA ATIVADO!\n\nContactos de emergência foram notificados.');
+        }
+
+        function callContact(name) {
+            alert(`📞 Chamando ${name}...`);
+        }
+
+        function logout() {
+            alert('Até logo!');
+        }
+    </script>
+</body>
+</html>

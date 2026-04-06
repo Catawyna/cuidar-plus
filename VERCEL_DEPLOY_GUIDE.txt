@@ -1,0 +1,68 @@
+╔════════════════════════════════════════════════════════════════════╗
+║     CUIDAR+ DEPLOY PARA VERCEL - GUIA SIMPLIFICADO                ║
+╚════════════════════════════════════════════════════════════════════╝
+
+✅ FICHEIROS JÁ PRONTOS:
+   - index.html (Página inicial)
+   - survey.html (Inquérito)
+   - dashboard.html (Dashboard)
+   - app.html (Aplicativo)
+   - server.js (Servidor Node.js)
+   - package.json (Dependências)
+   - vercel.json (Configuração)
+   - cuidar-plus.zip (Ficheiro comprimido)
+
+═══════════════════════════════════════════════════════════════════
+
+🚀 DEPLOY EM 2 PASSOS SIMPLES:
+
+PASSO 1: Aceda a Vercel
+   → https://vercel.com/dashboard
+   → Faça login com: catawyna@gmail.com
+
+PASSO 2: Crie um novo projeto
+   → Clique em "Add New..." > "Project"
+   → Clique em "Create Empty Project"
+   → Dê um nome: "cuidar-plus"
+   → Clique em "Create"
+
+PASSO 3: Upload dos ficheiros
+   → Após criar o projeto, vai aparecer uma página vazia
+   → Clique em "Connect Git Repository" ou procure por "Upload"
+   → Faça upload do ficheiro: cuidar-plus.zip
+   → Vercel vai fazer deploy automaticamente
+
+═══════════════════════════════════════════════════════════════════
+
+📱 RESULTADO FINAL:
+
+Após deploy bem-sucedido, você receberá:
+
+1. Link Principal:
+   https://cuidar-plus.vercel.app/
+
+2. Inquérito:
+   https://cuidar-plus.vercel.app/survey.html
+
+3. Dashboard:
+   https://cuidar-plus.vercel.app/dashboard.html
+
+4. Aplicativo:
+   https://cuidar-plus.vercel.app/app.html
+
+═══════════════════════════════════════════════════════════════════
+
+⏱️ TEMPO: 5-10 minutos
+
+═══════════════════════════════════════════════════════════════════
+
+❓ PROBLEMAS?
+
+Se não conseguir fazer upload:
+1. Tente fazer login com "Continue with Google"
+2. Ou crie um novo projeto vazio e copie os ficheiros manualmente
+
+═══════════════════════════════════════════════════════════════════
+
+✅ Está tudo pronto. Pode fazer o deploy agora!
+
